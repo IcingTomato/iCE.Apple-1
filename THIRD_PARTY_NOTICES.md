@@ -54,5 +54,16 @@ No additional license or ownership claim is made for these historical works.
 - https://github.com/alangarf/apple-one
 - https://github.com/jefftranter/6502
 
+## Images
+
+The WozMon terminal screenshot was supplied by the project user for documentation.
+
+The PMOD-LED composite image uses the following product images supplied as
+public Alibaba CDN URLs. The composite was created for this documentation; no
+additional license or ownership claim is made for the source photographs.
+
+- https://img.alicdn.com/imgextra/i1/2200640407838/O1CN011PF3UB27lqxjdheuc_!!2200640407838.jpg_.webp
+- https://img.alicdn.com/imgextra/i2/2200640407838/O1CN01KASgd327lr6VjeWA6_!!2200640407838.jpg_.webp
+
 The original author and copyright notices must remain in all vendored source
 files and redistributions.

@@ -145,6 +145,74 @@ WozMon 的 `\` 只在启动或输入无法解析时出现，**不会像 BASIC �
 
 Apple I 使用 RUBOUT 删除输入缓冲，屏幕上的旧字符可能仍保留。现代终端中 Delete/Backspace 的光标行为与 Apple I 的 `_` 不完全相同。
 
+## WozMon 深入用法
+
+WozMon 是 Apple I 的 256 字节机器码监控程序，可以理解为一个小型调试器和启动管理器。它负责查看和修改内存、运行 6502 机器码、访问硬件寄存器以及启动 BASIC，不是完整的操作系统。
+
+**WozMon 中的地址和数据都使用十六进制。**
+
+### 常用命令
+
+| 命令 | 作用 |
+|---|---|
+| `0001` | 查看 `0001` 地址的内容 |
+| `0.10` | 查看 `0000–0010` 的内存，包含起止地址 |
+| `0000: AA` | 把 `AA` 写入 `0000` |
+| `0000: 01 02 03` | 从 `0000` 开始连续写入 `01 02 03` |
+| `0000R` | 从 `0000` 地址运行机器码 |
+| `E000R` | 冷启动 BASIC |
+| `E2B3R` | 热启动 BASIC，尽量保留原程序 |
+| `CALL -256` | 从 BASIC 返回 WozMon |
+| `_` | 删除前一个输入字符 |
+
+`R` 命令会先显示入口地址中的第一个字节，例如 `E000: 4C`，然后跳转执行，这是正常现象。
+
+### 安全的内存读写示例
+
+```text
+0000: AA
+0000
+0000: 00
+```
+
+第一行把 `AA` 写入 `0000`，第二行读取时应看到 `0000: AA`，第三行再写回 `00`。练习时建议只操作 `0000–1FFF` 的 RAM，避免误改 `D010–D013` 等硬件寄存器。
+
+### 用 WozMon 输出 HELLO WORLD
+
+WozMon 在 `$FFEF` 提供了 `ECHO` 子程序，输入累加器中的字符并输出到终端。字符需要设置最高位，因此 `H` 使用 `C8` 而不是普通 ASCII 的 `48`。
+
+在 WozMon 中输入以下整行，将机器码写入 RAM：
+
+```text
+0000: A2 00 BD 15 00 F0 06 20 EF FF E8 D0 F5 A9 8D 20 EF FF 4C 00 FF C8 C5 CC CC CF A0 D7 CF D2 CC C4 00
+```
+
+然后运行：
+
+```text
+0000R
+```
+
+程序会输出 `HELLO WORLD` 并返回 WozMon。对应逻辑为：
+
+```asm
+        LDX #$00
+LOOP:   LDA $0015,X
+        BEQ DONE
+        JSR $FFEF
+        INX
+        BNE LOOP
+DONE:   LDA #$8D
+        JSR $FFEF
+        JMP $FF00
+```
+
+`$0015` 后面的数据依次是 `H E L L O 空格 W O R L D 0`，末尾的 `00` 是字符串终止符。串口没有硬件流控，建议慢速粘贴或手动输入。
+
+实际运行效果如下（终端回显也包含 WozMon 的地址显示）：
+
+![WozMon HELLO WORLD 实际运行效果](docs/images/wozmon-hello-world.png)
+
 ## LED 状态
 
 LED 扩展板为**低电平点亮**，顶层统一使用 `LED = ~status_led`。
@@ -161,6 +229,10 @@ LED 扩展板为**低电平点亮**，顶层统一使用 `LED = ~status_led`。
 | D7 | BASIC 模式 |
 
 WozMon 中 D6 亮、D7 灭；BASIC 中 D6 灭、D7 亮。
+
+PMOD-LED 与 P3 右侧排针的位置示意（合成图，原始产品图片出处见 `THIRD_PARTY_NOTICES.md`）：
+
+![PMOD-LED 位置示意](docs/images/icesugar-pro-pmod-composite.png)
 
 ## Apple Integer BASIC 快速参考
 
